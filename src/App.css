@@ -1,0 +1,516 @@
+.app-shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr) 360px;
+  background:
+    linear-gradient(140deg, rgba(232, 247, 241, 0.72), transparent 32%),
+    linear-gradient(220deg, rgba(237, 245, 255, 0.84), transparent 30%),
+    #fbfcfd;
+  color: var(--text);
+}
+
+.sidebar,
+.workspace,
+.detail-panel {
+  min-width: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 22px;
+  border-right: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(22px);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.brand > span {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 8px;
+  background: #1f6f5b;
+  color: #fff;
+  font-weight: 800;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand small,
+.workspace-header p,
+.glass-card > p,
+.caption,
+.empty-note,
+.detail-panel > p,
+.detail-panel section > span,
+.metric span {
+  color: var(--muted);
+}
+
+.nav-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+}
+
+.nav-list button,
+.filter-panel button,
+.workspace button,
+.paper-toggle,
+.claim-list-item,
+.claim-node {
+  border-radius: 8px;
+}
+
+.nav-list button {
+  padding: 11px 12px;
+  text-align: left;
+  color: var(--muted);
+  background: transparent;
+}
+
+.nav-list button:hover,
+.nav-list button.active {
+  color: var(--text-strong);
+  background: rgba(31, 111, 91, 0.1);
+}
+
+.filter-panel {
+  display: grid;
+  gap: 13px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.filter-panel h2 {
+  margin: 0;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.filter-panel label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.filter-panel input,
+.filter-panel select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.filter-panel input,
+.filter-panel select {
+  min-height: 38px;
+  padding: 8px 10px;
+}
+
+.toggle {
+  padding: 10px 12px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.toggle.on {
+  color: #0d5a48;
+  background: rgba(31, 111, 91, 0.12);
+  border-color: rgba(31, 111, 91, 0.32);
+}
+
+.workspace {
+  padding: 26px;
+  overflow-x: hidden;
+}
+
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.workspace-header h1,
+.hero-card h2 {
+  margin: 4px 0 0;
+  max-width: 780px;
+  font-size: 32px;
+  line-height: 1.12;
+}
+
+.metric-row,
+.stats-grid,
+.button-row,
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.metric {
+  min-width: 92px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.metric span,
+.metric strong {
+  display: block;
+}
+
+.metric strong {
+  color: var(--text-strong);
+}
+
+.page-grid,
+.list-page,
+.data-page {
+  display: grid;
+  gap: 16px;
+}
+
+.page-grid {
+  grid-template-columns: 1.3fr 1fr;
+}
+
+.data-page {
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr);
+}
+
+.glass-card,
+.detail-panel {
+  border: 1px solid rgba(205, 216, 222, 0.82);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 18px 60px rgba(27, 45, 53, 0.1);
+  backdrop-filter: blur(20px);
+}
+
+.glass-card {
+  padding: 20px;
+}
+
+.glass-card h2 {
+  margin: 0 0 10px;
+  color: var(--text-strong);
+  font-size: 20px;
+}
+
+.hero-card {
+  min-height: 210px;
+  display: grid;
+  align-content: space-between;
+}
+
+.hero-card button,
+.button-row button {
+  width: fit-content;
+  padding: 10px 14px;
+  color: #fff;
+  background: #1f6f5b;
+}
+
+.button-row .secondary {
+  color: var(--text-strong);
+  background: rgba(34, 91, 135, 0.12);
+}
+
+.map-page {
+  display: grid;
+  gap: 16px;
+}
+
+.map-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 320px);
+  gap: 16px;
+  overflow-x: auto;
+  padding: 4px 4px 16px;
+}
+
+.paper-region {
+  min-height: 470px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.paper-head {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.paper-head.ev {
+  border-top: 4px solid #1f6f5b;
+}
+
+.paper-head.rn {
+  border-top: 4px solid #225b87;
+}
+
+.paper-head span,
+.claim-node span,
+.claim-list-item span,
+.relation-row span,
+.evidence-edge span,
+.paper-toggle span {
+  display: inline-flex;
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 8px;
+  color: #0d5a48;
+  background: rgba(31, 111, 91, 0.12);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.paper-head h2 {
+  margin: 10px 0 6px;
+  color: var(--text-strong);
+  font-size: 22px;
+}
+
+.paper-head p,
+.paper-card p,
+.cluster-card p,
+.deploy-card p {
+  color: var(--muted);
+}
+
+.claim-stack,
+.claim-list,
+.relation-list {
+  display: grid;
+  gap: 10px;
+}
+
+.claim-stack {
+  padding: 14px;
+}
+
+.claim-node,
+.claim-list-item {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid var(--line);
+}
+
+.claim-node:hover,
+.claim-list-item:hover,
+.claim-node.selected,
+.claim-list-item.selected {
+  border-color: rgba(31, 111, 91, 0.6);
+  box-shadow: 0 10px 24px rgba(31, 111, 91, 0.13);
+}
+
+.link-layer {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.relation-row,
+.evidence-edge {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(249, 252, 252, 0.84);
+}
+
+.relation-row strong {
+  color: var(--text-strong);
+}
+
+.relation-row small {
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 8px;
+  color: #225b87;
+  background: rgba(34, 91, 135, 0.12);
+}
+
+.relation-row.analogous-to {
+  border-left: 4px solid #225b87;
+}
+
+.relation-row.supports {
+  border-left: 4px solid #1f6f5b;
+}
+
+.relation-row.synthesizes {
+  border-left: 4px solid #8a5a2b;
+}
+
+.relation-row.extends,
+.relation-row.qualifies {
+  border-left: 4px solid #6b6f2a;
+}
+
+.paper-card,
+.cluster-card {
+  display: grid;
+  gap: 14px;
+}
+
+.paper-toggle {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  color: var(--text-strong);
+  background: transparent;
+  text-align: left;
+}
+
+.paper-toggle small {
+  color: var(--muted);
+}
+
+.tag-row span {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #225b87;
+  background: rgba(34, 91, 135, 0.09);
+  font-size: 12px;
+}
+
+textarea {
+  min-height: 360px;
+  margin: 14px 0;
+  padding: 12px;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.status-message {
+  min-height: 24px;
+  color: #0d5a48;
+}
+
+.detail-panel {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 22px;
+  overflow-y: auto;
+  border-radius: 0;
+  border-width: 0 0 0 1px;
+}
+
+.detail-panel h2 {
+  margin: 8px 0 20px;
+  color: var(--text-strong);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+.detail-panel section {
+  display: grid;
+  gap: 7px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.detail-panel p {
+  margin: 0;
+}
+
+.detail-chip {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(31, 111, 91, 0.09);
+}
+
+@media (max-width: 1180px) {
+  .app-shell {
+    grid-template-columns: 230px minmax(0, 1fr);
+  }
+
+  .detail-panel {
+    position: static;
+    grid-column: 1 / -1;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin: 0 26px 26px;
+  }
+}
+
+@media (max-width: 820px) {
+  .app-shell,
+  .page-grid,
+  .data-page {
+    display: block;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+  }
+
+  .workspace {
+    padding: 18px;
+  }
+
+  .workspace-header,
+  .paper-toggle {
+    display: grid;
+  }
+
+  .glass-card,
+  .paper-card,
+  .cluster-card {
+    margin-bottom: 14px;
+  }
+
+  .detail-panel {
+    margin: 18px;
+  }
+}

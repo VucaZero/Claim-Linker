@@ -1,0 +1,562 @@
+{
+  "_template_name": "Claims Linker project input template",
+  "_template_version": "1.0.0",
+  "_usage": "Filled for five uploaded papers on active perception / selective attention / embodied perception. Cross-paper links are included to support graph import and field-view filtering.",
+  "papers": [
+    {
+      "paper_id": "paper_rn_2018_lookaround",
+      "nick": "LookAround",
+      "title": "Learning to Look Around: Intelligently Exploring Unseen Environments for Unknown Tasks",
+      "venue": "CVPR",
+      "year": 2018,
+      "domain": "RN",
+      "authors": "Dinesh Jayaraman; Kristen Grauman",
+      "url": "uploaded_file://Active-2018-CVPR-Learning to Look Around-Intelligently Explo.pdf",
+      "abstract": "This paper formulates active perception as unsupervised active observation completion. An agent learns exploratory camera/object motions that reduce uncertainty over unobserved views, producing task-agnostic policies that transfer to unseen tasks and environments."
+    },
+    {
+      "paper_id": "paper_rn_2024_codebook",
+      "nick": "CodebookAttn",
+      "title": "Selective Visual Representations Improve Convergence and Generalization for Embodied AI",
+      "venue": "ICLR",
+      "year": 2024,
+      "domain": "RN",
+      "authors": "Ainaz Eftekhar; Kuo-Hao Zeng; Jiafei Duan; Ali Farhadi; Ani Kembhavi; Ranjay Krishna",
+      "url": "uploaded_file://Attention-2024-ICLR-Selective visual representations improve.pdf",
+      "abstract": "This paper introduces a task-conditioned codebook bottleneck that filters task-irrelevant visual information from general-purpose visual encodings. The method improves convergence, generalization, and trajectory efficiency in embodied AI navigation and manipulation."
+    },
+    {
+      "paper_id": "paper_rn_2025_giava",
+      "nick": "GIAVA",
+      "title": "Look, Focus, Act: Efficient and Robust Robot Learning via Human Gaze and Foveated Vision Transformers",
+      "venue": "arXiv",
+      "year": 2025,
+      "domain": "RN",
+      "authors": "Ian Chuang; Jinyu Zou; Andrew Lee; Dechen Gao; Iman Soltani",
+      "url": "uploaded_file://Active-2025-Look, Focus, Act-Efficient and Robust Robot Lear.pdf",
+      "abstract": "This paper introduces GIAVA, a robot learning framework that records human gaze and uses gaze-guided foveated tokenization in Vision Transformers. It shows that gaze-conditioned foveation can preserve or improve task performance while sharply reducing computation and improving robustness to distractors."
+    },
+    {
+      "paper_id": "paper_rn_2025_eyevla",
+      "nick": "EyeVLA",
+      "title": "Look, Zoom, Understand: The Robotic Eyeball for Embodied Perception",
+      "venue": "arXiv",
+      "year": 2025,
+      "domain": "RN",
+      "authors": "Jiashu Yang; Yifan Han; Yucheng Xie; Ning Guo; Wenzhao Lian",
+      "url": "uploaded_file://Active-2025-Look, Zoom, Understand-The Robotic Eyeball for E.pdf",
+      "abstract": "This paper proposes a language-guided active vision system that unifies vision, language, and camera control in a single autoregressive sequence. It tokenizes pan/tilt/zoom actions, uses bounding-box-guided reasoning and RL, and learns active perception with minimal real-world data plus pseudo-label expansion."
+    },
+    {
+      "paper_id": "paper_rn_2026_apple",
+      "nick": "APPLE",
+      "title": "APPLE: Toward General Active Perception via Reinforcement Learning",
+      "venue": "ICLR",
+      "year": 2026,
+      "domain": "RN",
+      "authors": "Tim Schneider; Cristiana de Farias; Roberto Calandra; Liming Chen; Jan Peters",
+      "url": "uploaded_file://Active-2026-ICLR-APPLE-Toward General Active Perception via .pdf",
+      "abstract": "This paper presents APPLE, a general RL-based active perception framework that jointly learns a perception module and exploration policy on a shared transformer backbone. It targets diverse active perception tasks without task-specific heuristics and highlights the strength of off-policy learning for tactile active perception."
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim_lookaround_core_objective",
+      "paper_id": "paper_rn_2018_lookaround",
+      "text": "The paper formulates active perception as active observation completion: the agent should intelligently acquire a small set of observations from which it can hallucinate all other possible observations.",
+      "normalized_statement": "Task-agnostic active perception can be trained through unsupervised observation completion rather than a predefined recognition objective.",
+      "claim_type": "method",
+      "topic_tags": ["active perception", "observation completion", "task-agnostic exploration", "unsupervised learning"],
+      "abstraction_level": "high",
+      "memory_schema": "partial observation -> internal completion model -> next-view selection",
+      "cognitive_schema": "epistemic exploration via uncertainty reduction",
+      "fields": ["mem_concept", "mem_retrieve", "effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_lookaround_policy_transfer",
+      "paper_id": "paper_rn_2018_lookaround",
+      "text": "Policies learned for observation completion are generic enough to transfer to entirely new unseen tasks and environments, including active categorization.",
+      "normalized_statement": "Exploration policies learned from a generic uncertainty-reduction objective can transfer across downstream tasks and unseen categories.",
+      "claim_type": "finding",
+      "topic_tags": ["policy transfer", "generalization", "active recognition", "unseen environments"],
+      "abstraction_level": "high",
+      "memory_schema": "generic exploration prior -> downstream task reuse",
+      "cognitive_schema": "transferable information-seeking behavior",
+      "fields": ["mem_retrieve", "effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_lookaround_architecture",
+      "paper_id": "paper_rn_2018_lookaround",
+      "text": "The method uses recurrent aggregation of sequential views and rewards actions according to how much predictions of unobserved views improve.",
+      "normalized_statement": "Sequential active perception benefits from recurrent belief aggregation plus action learning driven by predicted information gain over unseen views.",
+      "claim_type": "mechanism",
+      "topic_tags": ["recurrent aggregation", "RL", "belief update", "view planning"],
+      "abstraction_level": "mid",
+      "memory_schema": "view_t + proprioception -> aggregate belief -> decode unseen views -> act",
+      "cognitive_schema": "belief-state accumulation",
+      "fields": ["mem_store", "mem_organize", "mem_retrieve", "topic_tags"]
+    },
+
+    {
+      "claim_id": "claim_codebook_filter_noise",
+      "paper_id": "paper_rn_2024_codebook",
+      "text": "General-purpose visual representations contain substantial task-irrelevant information, and a task-conditioned codebook bottleneck filters the visual input to retain only essential cues.",
+      "normalized_statement": "Embodied agents benefit when perception is bottlenecked to task-relevant cues instead of passing full generic representations to the policy.",
+      "claim_type": "mechanism",
+      "topic_tags": ["selective attention", "representation bottleneck", "task relevance", "noise filtering"],
+      "abstraction_level": "high",
+      "memory_schema": "goal-conditioned embedding -> codebook bottleneck -> filtered state",
+      "cognitive_schema": "top-down selective attention",
+      "fields": ["mem_concept", "mem_organize", "effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_codebook_convergence_generalization",
+      "paper_id": "paper_rn_2024_codebook",
+      "text": "The codebook module improves convergence and generalization across ObjectNav and Object Displacement, and adapts well to Habitat with lightweight finetuning.",
+      "normalized_statement": "Task-selective visual bottlenecks improve both optimization efficiency and cross-domain adaptation in embodied AI.",
+      "claim_type": "finding",
+      "topic_tags": ["faster convergence", "generalization", "Habitat transfer", "ObjectNav"],
+      "abstraction_level": "mid",
+      "memory_schema": "filtered representation -> easier policy optimization -> better transfer",
+      "cognitive_schema": "selective encoding supports robust retrieval and action",
+      "fields": ["effect_summary", "mem_retrieve", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_codebook_behavior",
+      "paper_id": "paper_rn_2024_codebook",
+      "text": "The codebook representation emphasizes goal visibility, distance, and walkable structure while suppressing irrelevant scene semantics, leading to smoother trajectories and fewer redundant actions.",
+      "normalized_statement": "Selective representations reshape behavior by prioritizing goal- and affordance-relevant structure over background scene semantics.",
+      "claim_type": "finding",
+      "topic_tags": ["behavioral efficiency", "trajectory smoothness", "goal visibility", "affordance filtering"],
+      "abstraction_level": "mid",
+      "memory_schema": "task filter -> action-relevant latent -> smoother exploration",
+      "cognitive_schema": "goal-conditioned saliency",
+      "fields": ["mem_retrieve", "effect_summary", "topic_tags"]
+    },
+
+    {
+      "claim_id": "claim_giava_gaze_foveation",
+      "paper_id": "paper_rn_2025_giava",
+      "text": "GIAVA integrates human gaze into imitation learning and uses foveated patch tokenization so that high resolution is concentrated near the gaze point and sparsified in the periphery.",
+      "normalized_statement": "Human-gaze-guided foveation can serve as an inductive bias for efficient embodied perception and control.",
+      "claim_type": "mechanism",
+      "topic_tags": ["human gaze", "foveated vision", "ViT", "imitation learning"],
+      "abstraction_level": "high",
+      "memory_schema": "predict gaze -> foveate image -> encode -> act",
+      "cognitive_schema": "foveation and active visual attention",
+      "fields": ["mem_concept", "mem_organize", "effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_giava_efficiency",
+      "paper_id": "paper_rn_2025_giava",
+      "text": "Compared to uniform tokenization, the foveated approach reduces token count and computation by 94%, with 7x training speedup and 3x inference speedup.",
+      "normalized_statement": "Attention concentrated around predicted gaze can sharply reduce visual compute without sacrificing policy quality.",
+      "claim_type": "finding",
+      "topic_tags": ["compute reduction", "token efficiency", "training speed", "inference speed"],
+      "abstraction_level": "mid",
+      "memory_schema": "task-relevant focus -> fewer tokens -> cheaper policy loop",
+      "cognitive_schema": "resource-rational attention allocation",
+      "fields": ["effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_giava_robustness",
+      "paper_id": "paper_rn_2025_giava",
+      "text": "Foveated methods perform on par with or better than fine/coarse baselines while being more robust to visual distractors; the two-stage gaze-then-action approach generally outperforms end-to-end estimation.",
+      "normalized_statement": "Separating where-to-look estimation from action generation can improve robustness and precision in active visual manipulation.",
+      "claim_type": "finding",
+      "topic_tags": ["robustness", "distractors", "two-stage policy", "precision tasks"],
+      "abstraction_level": "mid",
+      "memory_schema": "estimate fixation -> condition action policy",
+      "cognitive_schema": "attention-first control",
+      "fields": ["mem_retrieve", "effect_summary", "topic_tags"]
+    },
+
+    {
+      "claim_id": "claim_eyevla_language_guided_active_perception",
+      "paper_id": "paper_rn_2025_eyevla",
+      "text": "EyeVLA reframes language-conditioned perception from passive image understanding to language-guided active acquisition under pixel and spatial budgets.",
+      "normalized_statement": "Language grounding can be used not only for interpreting visual input but also for choosing what evidence to acquire next.",
+      "claim_type": "design-principle",
+      "topic_tags": ["language-guided perception", "active acquisition", "resource constraints", "embodied VLM"],
+      "abstraction_level": "high",
+      "memory_schema": "instruction -> evidence need -> viewpoint/zoom control",
+      "cognitive_schema": "top-down task-conditioned evidence gathering",
+      "fields": ["mem_concept", "mem_retrieve", "effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_eyevla_action_tokenization",
+      "paper_id": "paper_rn_2025_eyevla",
+      "text": "EyeVLA discretizes pan, tilt, and zoom into hierarchical action tokens and interleaves them with image and text tokens in a single autoregressive model.",
+      "normalized_statement": "A unified token space for language, perception, and camera control enables multimodal reasoning and active viewpoint planning within one sequence model.",
+      "claim_type": "method",
+      "topic_tags": ["action tokens", "autoregressive VLA", "pan-tilt-zoom", "multimodal reasoning"],
+      "abstraction_level": "mid",
+      "memory_schema": "visual/text tokens + action tokens -> autoregressive control",
+      "cognitive_schema": "unified perception-action sequencing",
+      "fields": ["mem_store", "mem_organize", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_eyevla_data_efficiency_rl",
+      "paper_id": "paper_rn_2025_eyevla",
+      "text": "With only 500 real-world samples plus pseudo-labeled expansions, EyeVLA uses bbox-guided reasoning and RL refinement to learn actionable policies and improve IoU and robustness.",
+      "normalized_statement": "Bounding-box-guided supervision plus RL can transfer open-world VLM semantics into data-efficient active control.",
+      "claim_type": "finding",
+      "topic_tags": ["data efficiency", "pseudo labels", "bbox guidance", "RL refinement"],
+      "abstraction_level": "mid",
+      "memory_schema": "grounding signal -> pseudo-label expansion -> RL refinement",
+      "cognitive_schema": "guided evidence-seeking under sparse supervision",
+      "fields": ["mem_retrieve", "effect_summary", "topic_tags"]
+    },
+
+    {
+      "claim_id": "claim_apple_general_framework",
+      "paper_id": "paper_rn_2026_apple",
+      "text": "APPLE introduces a unified RL-based framework for active perception that jointly trains a decision-making policy and a perception module on a shared transformer backbone.",
+      "normalized_statement": "Active perception can be formulated generally as joint policy learning and perception learning over a shared sequential backbone, without task-specific heuristics.",
+      "claim_type": "method",
+      "topic_tags": ["general framework", "shared transformer", "joint optimization", "active perception"],
+      "abstraction_level": "high",
+      "memory_schema": "observation sequence -> shared backbone -> prediction + action",
+      "cognitive_schema": "joint belief formation and epistemic control",
+      "fields": ["mem_concept", "mem_store", "mem_organize", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_apple_offpolicy_advantage",
+      "paper_id": "paper_rn_2026_apple",
+      "text": "APPLE shows that off-policy methods are better suited than on-policy methods like HAM/PPO for active perception because they reuse data and improve sample efficiency for supervised prediction objectives.",
+      "normalized_statement": "Off-policy RL is especially compatible with active perception because repeated reuse of gathered observations benefits both policy learning and perception learning.",
+      "claim_type": "mechanism",
+      "topic_tags": ["off-policy RL", "sample reuse", "HAM limitation", "active tactile perception"],
+      "abstraction_level": "mid",
+      "memory_schema": "experience replay -> repeated perceptual updates -> better exploration",
+      "cognitive_schema": "iterative evidence reuse",
+      "fields": ["mem_store", "mem_retrieve", "effect_summary", "topic_tags"]
+    },
+    {
+      "claim_id": "claim_apple_robust_results_limit",
+      "paper_id": "paper_rn_2026_apple",
+      "text": "APPLE-CrossQ retains strong performance across multiple classification and regression tasks without retuning and cuts training time by 53%, but the framework still requires large amounts of training data.",
+      "normalized_statement": "General active-perception policies can be robust across tasks, but current transformer-plus-RL formulations remain data hungry.",
+      "claim_type": "limitation",
+      "topic_tags": ["robust transfer", "CrossQ", "training time", "sample efficiency limitation"],
+      "abstraction_level": "mid",
+      "memory_schema": "general policy reuse <-/-> high data demand",
+      "cognitive_schema": "generality-efficiency tradeoff",
+      "fields": ["effect_summary", "topic_tags"]
+    }
+  ],
+  "evidences": [
+    {
+      "evidence_id": "evidence_lookaround_core_objective",
+      "claim_id": "claim_lookaround_core_objective",
+      "evidence_type": "quote",
+      "text": "The paper states that exploration should benefit perception tasks in general and formulates training as active observation completion, where a small set of observations is used to hallucinate other possible observations.",
+      "locator": "pp. 1-2, Introduction",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_lookaround_policy_transfer",
+      "claim_id": "claim_lookaround_policy_transfer",
+      "evidence_type": "experiment",
+      "text": "In active categorization on SUN360 and ModelNet-10, the unsupervised exploration policy performs on par with a supervised end-to-end active categorization policy and outperforms random-policy, 1-view, and large-action baselines, even when trained on disjoint classes in the ModelNet setting.",
+      "locator": "p. 8, Fig. 5 and Sec. 4.3",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_lookaround_architecture",
+      "claim_id": "claim_lookaround_architecture",
+      "evidence_type": "experiment",
+      "text": "The framework is explicitly decomposed into SENSE, FUSE, AGGREGATE, DECODE, and ACT modules, with an LSTM-based aggregation state and action reward defined by improvement in prediction of unobserved views.",
+      "locator": "pp. 4-5, Sec. 3.2",
+      "strength": "strong"
+    },
+
+    {
+      "evidence_id": "evidence_codebook_filter_noise",
+      "claim_id": "claim_codebook_filter_noise",
+      "evidence_type": "quote",
+      "text": "The paper argues that general-purpose encoders encode abundant details, much of which is irrelevant to the task, and introduces a codebook bottleneck with K=256 and Dc=10 to filter essential cues.",
+      "locator": "pp. 1-2 and Sec. 3",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_codebook_convergence_generalization",
+      "claim_id": "claim_codebook_convergence_generalization",
+      "evidence_type": "experiment",
+      "text": "On Habitat Challenge 2022 with lightweight adaptation-module finetuning, EmbCLIP+Codebook improves SR from 36.45 to 50.25 and SPL from 18.18 to 25.76, and the paper also reports better success rate and convergence across ProcTHOR, RoboTHOR, and AI2-iTHOR benchmarks.",
+      "locator": "Table 2 and supplementary Table 1 / Table 2 discussion",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_codebook_behavior",
+      "claim_id": "claim_codebook_behavior",
+      "evidence_type": "experiment",
+      "text": "Nearest-neighbor analysis shows the codebook prioritizes goal visibility and distance instead of scene appearance; trajectory analysis reports lower curvature and smoother navigation than EmbCLIP.",
+      "locator": "Sec. 4.2-4.4, Fig. 3, Fig. 6",
+      "strength": "strong"
+    },
+
+    {
+      "evidence_id": "evidence_giava_gaze_foveation",
+      "claim_id": "claim_giava_gaze_foveation",
+      "evidence_type": "dataset",
+      "text": "GIAVA extends AV-ALOHA with synchronized eye tracking, head/neck movement, and robot demonstrations, and the policy predicts gaze before applying foveated tokenization around the gaze point.",
+      "locator": "pp. 1-2, Fig. 1 and Fig. 2",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_giava_efficiency",
+      "claim_id": "claim_giava_efficiency",
+      "evidence_type": "experiment",
+      "text": "The paper reports that the foveated approach reduces visual tokens by 94%, speeds up training by 7x, and speeds up inference by 3x compared with uniform tokenization baselines.",
+      "locator": "p. 2 contributions; experiments summary",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_giava_robustness",
+      "claim_id": "claim_giava_robustness",
+      "evidence_type": "experiment",
+      "text": "Fov-UNet and Fov-Act are reported to perform on par with or better than fine/coarse baselines while being more robust to distractors, and the two-stage approach generally outperforms the end-to-end alternative.",
+      "locator": "Conclusion section and experiments discussion",
+      "strength": "strong"
+    },
+
+    {
+      "evidence_id": "evidence_eyevla_language_guided_active_perception",
+      "claim_id": "claim_eyevla_language_guided_active_perception",
+      "evidence_type": "quote",
+      "text": "The introduction explicitly argues that the field should shift from passive inference over static images to language-guided active acquisition that decides what to see next under pixel, latency, and spatial budgets.",
+      "locator": "pp. 1-2, Introduction",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_eyevla_action_tokenization",
+      "claim_id": "claim_eyevla_action_tokenization",
+      "evidence_type": "method",
+      "text": "The method discretizes pan, tilt, and zoom into hierarchical action tokens and interleaves image, text, bbox, and action tokens within a Qwen2.5-VL-based autoregressive pipeline.",
+      "locator": "Fig. 2 and Sec. 3.1",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_eyevla_data_efficiency_rl",
+      "claim_id": "claim_eyevla_data_efficiency_rl",
+      "evidence_type": "ablation",
+      "text": "The paper reports learning with only 500 real-world samples plus pseudo-labeled grounding data; RL improves average IoU from 0.68 to 0.75 in stage 2 and from 0.91 to 0.93 in stage 3, and improves robustness in real-world settings.",
+      "locator": "Sec. 4.4, Table 2, Conclusion",
+      "strength": "strong"
+    },
+
+    {
+      "evidence_id": "evidence_apple_general_framework",
+      "claim_id": "claim_apple_general_framework",
+      "evidence_type": "quote",
+      "text": "APPLE is described as a framework that combines reinforcement learning with supervised learning, jointly training a decision-making policy and prediction module on top of a shared transformer backbone across classification and regression tasks.",
+      "locator": "pp. 1-2, Abstract and Introduction",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_apple_offpolicy_advantage",
+      "claim_id": "claim_apple_offpolicy_advantage",
+      "evidence_type": "experiment",
+      "text": "The discussion states that HAM fails beyond its original setting and that on-policy RL discards samples after a single update, whereas APPLE-SAC and APPLE-CrossQ benefit from off-policy replay and sample reuse for active perception.",
+      "locator": "Discussion section",
+      "strength": "strong"
+    },
+    {
+      "evidence_id": "evidence_apple_robust_results_limit",
+      "claim_id": "claim_apple_robust_results_limit",
+      "evidence_type": "experiment",
+      "text": "APPLE-CrossQ achieves 1.9 cm and 13 degrees on the Toolbox task without retuning and reduces training time by 53% on average, but the limitations section notes that APPLE may require up to 5M steps for tactile tasks and remains data hungry.",
+      "locator": "Sec. 4 results; Discussion; Limitations",
+      "strength": "strong"
+    }
+  ],
+  "links": [
+    {
+      "link_id": "link_lookaround_to_apple_general",
+      "source_id": "claim_lookaround_core_objective",
+      "target_id": "claim_apple_general_framework",
+      "relation": "extends",
+      "confidence": 0.92,
+      "field": "mem_concept",
+      "rationale": "APPLE generalizes the task-agnostic active perception idea from visual observation completion to a broader RL framework spanning multiple active perception objectives and modalities.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_lookaround_transfer_to_codebook_filter",
+      "source_id": "claim_lookaround_policy_transfer",
+      "target_id": "claim_codebook_convergence_generalization",
+      "relation": "analogous-to",
+      "confidence": 0.78,
+      "field": "mem_retrieve",
+      "rationale": "Both claims argue that generic perception mechanisms can transfer across environments and downstream tasks rather than overfitting to a single benchmark.",
+      "direction": "undirected"
+    },
+    {
+      "link_id": "link_codebook_to_giava_attention",
+      "source_id": "claim_codebook_filter_noise",
+      "target_id": "claim_giava_gaze_foveation",
+      "relation": "supports",
+      "confidence": 0.87,
+      "field": "mem_organize",
+      "rationale": "The codebook paper provides the selective-attention premise that only task-relevant visual information should be preserved; GIAVA operationalizes a stronger spatial version of that idea through gaze-conditioned foveation.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_codebook_behavior_to_giava_robustness",
+      "source_id": "claim_codebook_behavior",
+      "target_id": "claim_giava_robustness",
+      "relation": "supports",
+      "confidence": 0.83,
+      "field": "effect_summary",
+      "rationale": "Both papers report that selective visual processing reduces distraction and yields more efficient or smoother behavior.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_giava_to_eyevla_active_control",
+      "source_id": "claim_giava_gaze_foveation",
+      "target_id": "claim_eyevla_language_guided_active_perception",
+      "relation": "analogous-to",
+      "confidence": 0.76,
+      "field": "mem_concept",
+      "rationale": "Both papers shift embodied perception from passive full-frame processing to active allocation of sensing resources, though one is gaze-driven and the other language-driven.",
+      "direction": "undirected"
+    },
+    {
+      "link_id": "link_giava_efficiency_to_eyevla_dataeff",
+      "source_id": "claim_giava_efficiency",
+      "target_id": "claim_eyevla_data_efficiency_rl",
+      "relation": "synthesizes",
+      "confidence": 0.72,
+      "field": "effect_summary",
+      "rationale": "Together they show two complementary efficiency axes in active perception: compute-efficient foveation and supervision-efficient pseudo-label plus RL refinement.",
+      "direction": "undirected"
+    },
+    {
+      "link_id": "link_eyevla_tokenization_to_apple_general",
+      "source_id": "claim_eyevla_action_tokenization",
+      "target_id": "claim_apple_general_framework",
+      "relation": "qualifies",
+      "confidence": 0.74,
+      "field": "mem_store",
+      "rationale": "EyeVLA offers a concrete sequence-model design choice for active perception, while APPLE offers a more generic RL formulation; the EyeVLA claim narrows one practical path for implementing active perception in multimodal systems.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_eyevla_language_to_lookaround_objective",
+      "source_id": "claim_eyevla_language_guided_active_perception",
+      "target_id": "claim_lookaround_core_objective",
+      "relation": "extends",
+      "confidence": 0.81,
+      "field": "mem_retrieve",
+      "rationale": "EyeVLA extends task-agnostic 'look around' ideas by adding natural-language intent and hardware pan-tilt-zoom control to determine which evidence should be acquired.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_apple_offpolicy_to_lookaround_arch",
+      "source_id": "claim_apple_offpolicy_advantage",
+      "target_id": "claim_lookaround_architecture",
+      "relation": "qualifies",
+      "confidence": 0.71,
+      "field": "mem_store",
+      "rationale": "Both methods learn sequential exploration policies, but APPLE clarifies that replay-based off-policy optimization may be more scalable than older recurrent attention-style training in active perception settings.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_apple_limit_to_eyevla_dataeff",
+      "source_id": "claim_apple_robust_results_limit",
+      "target_id": "claim_eyevla_data_efficiency_rl",
+      "relation": "contradicts",
+      "confidence": 0.68,
+      "field": "effect_summary",
+      "rationale": "APPLE emphasizes generality but remains data hungry, whereas EyeVLA argues for a more data-efficient route through pseudo-label expansion plus RL refinement.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_codebook_to_eyevla_language",
+      "source_id": "claim_codebook_filter_noise",
+      "target_id": "claim_eyevla_language_guided_active_perception",
+      "relation": "supports",
+      "confidence": 0.75,
+      "field": "mem_concept",
+      "rationale": "If task-relevant visual evidence should be selectively preserved, then language can naturally serve as the top-down signal for deciding which evidence to collect and magnify.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_giava_to_codebook_general",
+      "source_id": "claim_giava_robustness",
+      "target_id": "claim_codebook_convergence_generalization",
+      "relation": "same-as",
+      "confidence": 0.66,
+      "field": "effect_summary",
+      "rationale": "Both papers empirically support the same broader thesis: selective visual representations improve robustness and efficiency in embodied learning.",
+      "direction": "undirected"
+    }
+  ],
+  "clusters": [
+    {
+      "cluster_id": "cluster_task_agnostic_active_perception",
+      "name": "Task-agnostic active perception as uncertainty reduction",
+      "summary": "This cluster groups papers that formulate active perception as information gathering rather than passive recognition. The shared synthesis is that the agent should reduce uncertainty through sequential evidence acquisition, with policies reusable beyond a single downstream task.",
+      "tags": ["active perception", "uncertainty reduction", "task agnostic", "policy transfer"],
+      "member_claims": [
+        "claim_lookaround_core_objective",
+        "claim_lookaround_policy_transfer",
+        "claim_apple_general_framework",
+        "claim_apple_robust_results_limit"
+      ],
+      "cluster_type": "theme"
+    },
+    {
+      "cluster_id": "cluster_selective_attention_bottlenecks",
+      "name": "Selective attention and representation bottlenecks",
+      "summary": "These claims center on the idea that embodied agents should not process all visual stimuli uniformly. Instead, top-down bottlenecks or spatially selective mechanisms should preserve only task-relevant evidence for action.",
+      "tags": ["selective attention", "codebook", "foveation", "task relevance"],
+      "member_claims": [
+        "claim_codebook_filter_noise",
+        "claim_codebook_behavior",
+        "claim_giava_gaze_foveation",
+        "claim_giava_efficiency"
+      ],
+      "cluster_type": "mechanism"
+    },
+    {
+      "cluster_id": "cluster_human_inspired_attention_control",
+      "name": "Human-inspired attention control for embodied action",
+      "summary": "This cluster captures methods that borrow from human perception—gaze, foveation, top-down selection—to structure embodied control loops. The common hypothesis is that action improves when the sensing policy mimics human resource allocation.",
+      "tags": ["human gaze", "foveation", "attention-first control", "robot manipulation"],
+      "member_claims": [
+        "claim_giava_gaze_foveation",
+        "claim_giava_robustness",
+        "claim_codebook_filter_noise"
+      ],
+      "cluster_type": "theme"
+    },
+    {
+      "cluster_id": "cluster_language_guided_acquisition",
+      "name": "Language-guided evidence acquisition",
+      "summary": "These claims treat language not merely as a semantic query but as a controller for what sensory evidence should be sought next. The agent actively reallocates viewpoint and scale to satisfy instruction-grounded uncertainty reduction.",
+      "tags": ["language grounding", "active acquisition", "VLA", "camera control"],
+      "member_claims": [
+        "claim_eyevla_language_guided_active_perception",
+        "claim_eyevla_action_tokenization",
+        "claim_eyevla_data_efficiency_rl"
+      ],
+      "cluster_type": "method"
+    },
+    {
+      "cluster_id": "cluster_learning_regime_tradeoffs",
+      "name": "Learning-regime tradeoffs: generality, efficiency, and supervision",
+      "summary": "This cluster captures the tradeoff across the papers: broader active-perception generality often raises sample cost, while stronger structural priors such as codebooks, gaze, foveation, or pseudo-label guidance can improve optimization and data efficiency.",
+      "tags": ["off-policy RL", "sample efficiency", "compute efficiency", "data efficiency"],
+      "member_claims": [
+        "claim_codebook_convergence_generalization",
+        "claim_giava_efficiency",
+        "claim_eyevla_data_efficiency_rl",
+        "claim_apple_offpolicy_advantage",
+        "claim_apple_robust_results_limit"
+      ],
+      "cluster_type": "synthesis"
+    }
+  ]
+}

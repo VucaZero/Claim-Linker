@@ -1,0 +1,152 @@
+{
+  "_template_name": "Claims Linker project input template",
+  "_template_version": "1.0.0",
+  "_usage": "Use this as the JSON shape for Data & Deploy import. The app currently imports a project-level JSON object. To describe one article, put one item in papers and connect that paper's claims, evidences, links, and clusters by id.",
+  "_schema_notes": {
+    "papers": "Array. Required. Each paper is one source article. For one-article input, keep exactly one paper object here.",
+    "claims": "Array. Required. Each claim is one观点/论点 extracted from a paper. Claims are the primary graph nodes.",
+    "evidences": "Array. Required. Evidence records support a claim and are linked by claim_id.",
+    "links": "Array. Required. Each link describes a claim-to-claim semantic connection. This is the main topology edge source.",
+    "clusters": "Array. Required. Clusters group multiple claims into a higher-level topic or synthesis.",
+    "id_rule": "All ids should be stable strings. Use paper_id, claim_id, evidence_id, link_id, and cluster_id as join keys.",
+    "field_rule": "Use fields on claims and field on links to support field-view filtering.",
+    "single_article_rule": "A single article can still have internal claim-to-claim links. Cross-paper topology appears when links connect claims whose paper_id values differ."
+  },
+  "papers": [
+    {
+      "_field_notes": {
+        "paper_id": "Required string. Unique article id, e.g. paper_ev_001.",
+        "nick": "Required string. Short display name shown in the UI, e.g. EV-Atlas.",
+        "title": "Required string. Full article title.",
+        "venue": "Required string. Journal, conference, book, or source name.",
+        "year": "Required number. Publication year.",
+        "domain": "Required string. Current UI supports EV or RN.",
+        "authors": "Optional string. Author list for display.",
+        "doi": "Optional string. DOI or stable identifier.",
+        "url": "Optional string. Source URL.",
+        "abstract": "Optional string. Brief abstract or user-written source summary."
+      },
+      "paper_id": "paper_ev_001",
+      "nick": "EV-Example",
+      "title": "Example Paper Title",
+      "venue": "Example Venue",
+      "year": 2026,
+      "domain": "EV",
+      "authors": "Author A; Author B",
+      "doi": "10.0000/example",
+      "url": "https://example.com/paper",
+      "abstract": "One or two sentences describing the paper's scope."
+    }
+  ],
+  "claims": [
+    {
+      "_field_notes": {
+        "claim_id": "Required string. Unique claim id. This is the graph node id.",
+        "paper_id": "Required string. Must match one papers[].paper_id.",
+        "text": "Required string. The original or near-original claim sentence from your notes.",
+        "normalized_statement": "Required string. Your normalized观点 statement used in the graph.",
+        "claim_type": "Required string. Suggested values: mechanism, condition, finding, design-principle, synthesis, limitation, method.",
+        "topic_tags": "Required string array. Tags used for filtering and cluster interpretation.",
+        "abstraction_level": "Optional string. Suggested values: low, mid, high.",
+        "memory_schema": "Optional string. Memory-specific schema expression if relevant.",
+        "cognitive_schema": "Optional string. Cognitive schema expression if relevant.",
+        "fields": "Optional array. Supported values: mem_concept, mem_type, mem_store, mem_organize, mem_retrieve, effect_summary, topic_tags.",
+        "position_hint": "Optional object. Reserved for topology layout hints; x and y can be numbers when you want manual placement."
+      },
+      "claim_id": "claim_ev_001_core",
+      "paper_id": "paper_ev_001",
+      "text": "Original claim or your close paraphrase goes here.",
+      "normalized_statement": "A normalized观点 statement that can connect to other papers' claims.",
+      "claim_type": "mechanism",
+      "topic_tags": ["event memory", "retrieval", "cue"],
+      "abstraction_level": "mid",
+      "memory_schema": "event -> cue -> retrieval route",
+      "cognitive_schema": "context reinstatement",
+      "fields": ["mem_concept", "mem_retrieve", "effect_summary"],
+      "position_hint": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "claim_id": "claim_ev_001_related",
+      "paper_id": "paper_ev_001",
+      "text": "Second claim from the same article.",
+      "normalized_statement": "A second normalized观点 statement that may support or qualify the first one.",
+      "claim_type": "condition",
+      "topic_tags": ["event memory", "interface"],
+      "abstraction_level": "low",
+      "memory_schema": "cue density -> visible path",
+      "cognitive_schema": "guided retrieval",
+      "fields": ["mem_store", "mem_retrieve"]
+    }
+  ],
+  "evidences": [
+    {
+      "_field_notes": {
+        "evidence_id": "Required string. Unique evidence id.",
+        "claim_id": "Required string. Must match one claims[].claim_id.",
+        "evidence_type": "Required string. Suggested values: experiment, case-study, quote, dataset, ablation, field-report, synthesis-memo.",
+        "text": "Required string. Evidence text, note, quote, result, or source paragraph summary.",
+        "locator": "Optional string. Page, section, table, figure, or paragraph location.",
+        "strength": "Optional string. Suggested values: weak, medium, strong."
+      },
+      "evidence_id": "evidence_ev_001_core",
+      "claim_id": "claim_ev_001_core",
+      "evidence_type": "experiment",
+      "text": "Evidence supporting the normalized claim.",
+      "locator": "p. 12, Figure 3",
+      "strength": "medium"
+    }
+  ],
+  "links": [
+    {
+      "_field_notes": {
+        "link_id": "Required string. Unique link id.",
+        "source_id": "Required string. Source claims[].claim_id.",
+        "target_id": "Required string. Target claims[].claim_id.",
+        "relation": "Required string. Suggested values: supports, extends, contradicts, qualifies, analogous-to, synthesizes, depends-on, same-as.",
+        "confidence": "Required number from 0 to 1. Your confidence in this观点 relation.",
+        "field": "Optional string. One supported field key. Used by field-view filtering.",
+        "rationale": "Optional string. Why these two claims are connected.",
+        "direction": "Optional string. Suggested values: directed, undirected. Current UI treats source -> target as display direction."
+      },
+      "link_id": "link_ev_001_internal",
+      "source_id": "claim_ev_001_core",
+      "target_id": "claim_ev_001_related",
+      "relation": "qualifies",
+      "confidence": 0.78,
+      "field": "mem_retrieve",
+      "rationale": "The second claim narrows the condition under which the first claim holds.",
+      "direction": "directed"
+    },
+    {
+      "link_id": "link_cross_paper_example",
+      "source_id": "claim_ev_001_core",
+      "target_id": "claim_ev_001_related",
+      "relation": "analogous-to",
+      "confidence": 0.72,
+      "field": "mem_concept",
+      "rationale": "Use this shape when a观点 from this article connects to another观点. For cross-paper links, target_id should point to a claim_id whose paper_id belongs to another paper.",
+      "direction": "undirected"
+    }
+  ],
+  "clusters": [
+    {
+      "_field_notes": {
+        "cluster_id": "Required string. Unique cluster id.",
+        "name": "Required string. Cluster display name.",
+        "summary": "Optional string. Higher-level synthesis over member claims.",
+        "tags": "Optional string array. Cluster-level topic tags.",
+        "member_claims": "Required string array. List of claims[].claim_id included in this cluster.",
+        "cluster_type": "Optional string. Suggested values: theme, mechanism, conflict, method, evidence-family."
+      },
+      "cluster_id": "cluster_ev_001_retrieval",
+      "name": "Retrieval path design",
+      "summary": "A synthesis describing how the article's claims connect around retrieval path design.",
+      "tags": ["retrieval", "cue", "interface"],
+      "member_claims": ["claim_ev_001_core", "claim_ev_001_related"],
+      "cluster_type": "mechanism"
+    }
+  ]
+}
