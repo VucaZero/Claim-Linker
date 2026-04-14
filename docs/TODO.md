@@ -11,6 +11,8 @@
 - [x] Papers 页面：paper 基本信息、展开/收起 claims、claim 点击联动。
 - [x] Clusters 页面：cluster summary、tags、member claims、claim 点击联动。
 - [x] Detail Panel：完整 claim 上下文、paper、evidence、related links。
+- [x] 将右侧固定 Detail Panel 改为点击 claim 后出现的中心 modal。
+- [x] 新增 Settings 页面，并将 Global Filters 从左侧常驻区迁移到 Settings。
 - [x] Data & Deploy：JSON 粘贴导入、加载当前数据、错误/成功反馈、部署说明。
 - [x] 类型定义集中在 `src/types/schema.ts`。
 - [x] 筛选和 JSON 解析逻辑集中在 `src/lib/mapper.ts`。

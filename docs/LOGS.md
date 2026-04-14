@@ -31,6 +31,15 @@
 - 运行 `npm run lint`，通过。
 - 运行 `npm run build`，通过。
 
+## 2026-04-15
+
+- 将左侧常驻 Global Filters 迁移到新增的 Settings 页面，Settings 与 Overview、Connection Map、Papers、Clusters、Data & Deploy 同级。
+- 将右侧固定 Detail Panel 改为点击 claim 后弹出的页面中心卡片式 modal。
+- Claim Detail Modal 保持原有内容组织，点击遮罩或 Close 按钮关闭。
+- 将主布局从三栏调整为左侧导航 + 主工作区，详情通过 overlay 呈现。
+- 运行 `npm run lint`，通过。
+- 运行 `npm run build`，通过。
+
 ## 后续记录规范
 
 - 每次完成文档、功能、修复或验证后追加一条日期记录。

@@ -9,13 +9,13 @@ Claims Linker 是一个 claim-centered literature mapping 单页应用。它用�
 ## 当前实现范围
 
 - 数据输入接口模板：`src/db/input-template.json`，用于说明项目级 JSON 和单篇文章写法。
-- 左侧固定导航：Overview、Connection Map、Papers、Clusters、Data & Deploy。
-- 全局筛选：文本搜索、领域过滤 ALL / EV / RN、evidence links 开关、cross-paper only 开关。
+- 左侧固定导航：Overview、Connection Map、Papers、Clusters、Data & Deploy、Settings。
+- Settings 页面：集中展示全局筛选，包括文本搜索、领域过滤 ALL / EV / RN、evidence links 开关、cross-paper only 开关。
 - 字段视图切换：默认视图、显示全部字段，以及 `mem_concept`、`mem_type`、`mem_store`、`mem_organize`、`mem_retrieve`、`effect_summary`、`topic_tags`。
 - Connection Map：按 paper region 横向排列 claim 节点，展示 claim-to-claim relations 和可开关的 claim-to-evidence links。
-- Papers 页面：按 paper 展示基本信息，支持展开/收起 claims，并联动 detail panel。
-- Clusters 页面：按 cluster 展示 summary、tags 和 member claims，并联动 detail panel。
-- Detail Panel：固定展示当前选中 claim 的完整上下文，包括 paper、topic tags、schema、evidence 和 related links。
+- Papers 页面：按 paper 展示基本信息，支持展开/收起 claims，并点击打开 claim detail modal。
+- Clusters 页面：按 cluster 展示 summary、tags 和 member claims，并点击打开 claim detail modal。
+- Claim Detail Modal：点击 claim 后在页面中心打开卡片式详情，点击卡片外遮罩或 Close 按钮关闭，内容包括 paper、topic tags、schema、evidence 和 related links。
 - Data & Deploy：支持粘贴 JSON、导入当前项目数据、加载当前数据到文本框，并提供基础部署说明。
 
 ## 当前项目结构

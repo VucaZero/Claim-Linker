@@ -9,17 +9,17 @@ Claims Linker 以 claim 为核心对象，而不是把论文降级为 paper-leve
 ```text
 App
 ├── Sidebar navigation
-├── Global filters
 ├── Workspace
 │   ├── Overview
 │   ├── Connection Map
 │   ├── Papers
 │   ├── Clusters
-│   └── Data & Deploy
-└── Detail Panel
+│   ├── Data & Deploy
+│   └── Settings
+└── Claim Detail Modal
 ```
 
-页面切换不会重置筛选器、字段视图或当前选中 claim。Detail Panel 固定存在，用于保证用户始终可以追溯 claim 的完整上下文。
+页面切换不会重置筛选器、字段视图或当前选中 claim。全局筛选器集中在 Settings 页面。点击 claim 时打开居中的 Claim Detail Modal，用于追溯 claim 的完整上下文；点击遮罩或 Close 按钮关闭。
 
 ## 数据模型
 
@@ -68,10 +68,11 @@ App
 
 - Overview：展示数据概览和当前筛选命中情况。
 - Connection Map：横向 paper region 布局，claim 节点位于对应 paper 下方，relations 在下方区域集中展示。
-- Papers：每篇 paper 独立成块，支持展开和收起 claims。
-- Clusters：展示 cluster summary、tags 和 member claims。
+- Papers：每篇 paper 独立成块，支持展开和收起 claims，点击 claim 打开详情 modal。
+- Clusters：展示 cluster summary、tags 和 member claims，点击 claim 打开详情 modal。
 - Data & Deploy：支持 JSON 粘贴导入和把当前数据加载到文本框。
-- Detail Panel：展示 claim text、claim type、abstraction level、paper 信息、topic tags、memory_schema、cognitive_schema、evidence 和 related links。
+- Settings：展示全局筛选器和字段视图切换。
+- Claim Detail Modal：展示 claim text、claim type、abstraction level、paper 信息、topic tags、memory_schema、cognitive_schema、evidence 和 related links。
 
 ## 视觉设计
 
@@ -82,4 +83,4 @@ App
 - `parseMapperData` 可扩展为完整 schema validator。
 - Data & Deploy 可扩展为文件上传、下载和 localStorage 持久化。
 - Connection Map 可先增加轻量 SVG topology mode，再替换为 React Flow，保留当前 schema 和筛选输出。
-- Detail Panel 可扩展为编辑 Drawer，但不应移除 evidence 和 cluster 层。
+- Claim Detail Modal 可扩展为编辑 Drawer，但不应移除 evidence 和 cluster 层。

@@ -12,7 +12,7 @@ import {
 import type { Claim, FieldView, Filters, MapperData } from './types/schema'
 import './App.css'
 
-type PageId = 'overview' | 'map' | 'papers' | 'clusters' | 'data'
+type PageId = 'overview' | 'map' | 'papers' | 'clusters' | 'data' | 'settings'
 type MapViewMode = 'topology' | 'columns'
 type ClaimLink = MapperData['links'][number]
 
@@ -22,6 +22,7 @@ const pages: Array<{ id: PageId; label: string }> = [
   { id: 'papers', label: 'Papers' },
   { id: 'clusters', label: 'Clusters' },
   { id: 'data', label: 'Data & Deploy' },
+  { id: 'settings', label: 'Settings' },
 ]
 
 const initialFilters: Filters = {
@@ -37,6 +38,7 @@ function App() {
   const [data, setData] = useState<MapperData>(sampleData)
   const [filters, setFilters] = useState<Filters>(initialFilters)
   const [selectedClaimId, setSelectedClaimId] = useState('claim_ev_map')
+  const [isDetailOpen, setIsDetailOpen] = useState(false)
   const [jsonDraft, setJsonDraft] = useState('')
   const [dataMessage, setDataMessage] = useState('Ready to import project JSON.')
   const [apiStatus, setApiStatus] = useState('Using bundled sample data until the SQLite API responds.')
@@ -92,6 +94,7 @@ function App() {
 
   function selectClaim(claimId: string) {
     setSelectedClaimId(claimId)
+    setIsDetailOpen(true)
   }
 
   async function importJson() {
@@ -159,7 +162,6 @@ function App() {
             </button>
           ))}
         </nav>
-        <GlobalFilters filters={filters} updateFilter={updateFilter} />
       </aside>
 
       <main className="workspace">
@@ -211,18 +213,24 @@ function App() {
             loadCurrentJson={loadCurrentJson}
           />
         )}
+        {activePage === 'settings' && (
+          <SettingsPage filters={filters} updateFilter={updateFilter} />
+        )}
       </main>
 
-      <DetailPanel
-        claim={selectedClaim}
-        paper={selectedClaim ? paperMap.get(selectedClaim.paper_id) : undefined}
-        evidences={selectedClaim ? evidenceByClaim[selectedClaim.claim_id] ?? [] : []}
-        links={data.links.filter(
-          (link) =>
-            link.source_id === selectedClaimId || link.target_id === selectedClaimId,
-        )}
-        claimMap={claimMap}
-      />
+      {isDetailOpen && selectedClaim && (
+        <DetailPanel
+          claim={selectedClaim}
+          paper={paperMap.get(selectedClaim.paper_id)}
+          evidences={evidenceByClaim[selectedClaim.claim_id] ?? []}
+          links={data.links.filter(
+            (link) =>
+              link.source_id === selectedClaimId || link.target_id === selectedClaimId,
+          )}
+          claimMap={claimMap}
+          closeDetail={() => setIsDetailOpen(false)}
+        />
+      )}
     </div>
   )
 }
@@ -306,6 +314,28 @@ function Header({
         <Metric label="Field" value={fieldLabels[filters.fieldView]} />
       </div>
     </header>
+  )
+}
+
+function SettingsPage({
+  filters,
+  updateFilter,
+}: {
+  filters: Filters
+  updateFilter: <Key extends keyof Filters>(key: Key, value: Filters[Key]) => void
+}) {
+  return (
+    <section className="settings-page">
+      <article className="glass-card settings-card">
+        <p>Settings</p>
+        <h2>Global filters</h2>
+        <p>
+          These controls affect Connection Map, Papers, and Clusters without resetting
+          the current page context.
+        </p>
+        <GlobalFilters filters={filters} updateFilter={updateFilter} />
+      </article>
+    </section>
   )
 }
 
@@ -822,73 +852,81 @@ function DetailPanel({
   evidences,
   links,
   claimMap,
+  closeDetail,
 }: {
-  claim: Claim | undefined
+  claim: Claim
   paper: MapperData['papers'][number] | undefined
   evidences: MapperData['evidences']
   links: MapperData['links']
   claimMap: Map<string, Claim>
+  closeDetail: () => void
 }) {
   return (
-    <aside className="detail-panel">
-      <p>Detail Panel</p>
-      {!claim && <h2>Select a claim to inspect its context.</h2>}
-      {claim && (
-        <>
-          <h2>{claim.normalized_statement}</h2>
-          <section>
-            <span>Claim text</span>
-            <p>{claim.text}</p>
-          </section>
-          <section>
-            <span>Type / level</span>
-            <p>{claim.claim_type} · {claim.abstraction_level ?? 'not specified'}</p>
-          </section>
-          <section>
-            <span>Paper</span>
-            <p>{paper ? `${paper.nick} · ${paper.title} · ${paper.venue} ${paper.year}` : claim.paper_id}</p>
-          </section>
-          <section>
-            <span>Topic tags</span>
-            <div className="tag-row">
-              {claim.topic_tags.map((tag) => (
-                <span key={tag}>{tag}</span>
-              ))}
-            </div>
-          </section>
-          <section>
-            <span>memory_schema</span>
-            <p>{claim.memory_schema ?? 'Not provided'}</p>
-          </section>
-          <section>
-            <span>cognitive_schema</span>
-            <p>{claim.cognitive_schema ?? 'Not provided'}</p>
-          </section>
-          <section>
-            <span>Evidence</span>
-            {evidences.map((evidence) => (
-              <p className="detail-chip" key={evidence.evidence_id}>
-                {evidence.evidence_type}: {evidence.text}
-              </p>
+    <div className="detail-overlay" role="presentation" onClick={closeDetail}>
+      <aside
+        className="detail-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Claim detail"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="detail-panel-header">
+          <p>Detail Panel</p>
+          <button onClick={closeDetail} aria-label="Close detail panel">Close</button>
+        </div>
+        <h2>{claim.normalized_statement}</h2>
+        <section>
+          <span>Claim text</span>
+          <p>{claim.text}</p>
+        </section>
+        <section>
+          <span>Type / level</span>
+          <p>{claim.claim_type} · {claim.abstraction_level ?? 'not specified'}</p>
+        </section>
+        <section>
+          <span>Paper</span>
+          <p>{paper ? `${paper.nick} · ${paper.title} · ${paper.venue} ${paper.year}` : claim.paper_id}</p>
+        </section>
+        <section>
+          <span>Topic tags</span>
+          <div className="tag-row">
+            {claim.topic_tags.map((tag) => (
+              <span key={tag}>{tag}</span>
             ))}
-            {evidences.length === 0 && <p>No evidence linked.</p>}
-          </section>
-          <section>
-            <span>Related links</span>
-            {links.map((link) => {
-              const otherId = link.source_id === claim.claim_id ? link.target_id : link.source_id
-              return (
-                <p className="detail-chip" key={link.link_id}>
-                  {link.relation}: {claimMap.get(otherId)?.normalized_statement ?? otherId}
-                  {link.rationale ? ` (${link.rationale})` : ''}
-                </p>
-              )
-            })}
-            {links.length === 0 && <p>No related links.</p>}
-          </section>
-        </>
-      )}
-    </aside>
+          </div>
+        </section>
+        <section>
+          <span>memory_schema</span>
+          <p>{claim.memory_schema ?? 'Not provided'}</p>
+        </section>
+        <section>
+          <span>cognitive_schema</span>
+          <p>{claim.cognitive_schema ?? 'Not provided'}</p>
+        </section>
+        <section>
+          <span>Evidence</span>
+          {evidences.map((evidence) => (
+            <p className="detail-chip" key={evidence.evidence_id}>
+              {evidence.evidence_type}: {evidence.text}
+            </p>
+          ))}
+          {evidences.length === 0 && <p>No evidence linked.</p>}
+        </section>
+        <section>
+          <span>Related links</span>
+          {links.map((link) => {
+            const otherId = link.source_id === claim.claim_id ? link.target_id : link.source_id
+            return (
+              <p className="detail-chip" key={link.link_id}>
+                {link.relation}: {claimMap.get(otherId)?.normalized_statement ?? otherId}
+                {link.rationale ? ` (${link.rationale})` : ''}
+              </p>
+            )
+          })}
+          {links.length === 0 && <p>No related links.</p>}
+        </section>
+      </aside>
+    </div>
   )
 }
 
