@@ -13,6 +13,8 @@ import type { Claim, FieldView, Filters, MapperData } from './types/schema'
 import './App.css'
 
 type PageId = 'overview' | 'map' | 'papers' | 'clusters' | 'data'
+type MapViewMode = 'topology' | 'columns'
+type ClaimLink = MapperData['links'][number]
 
 const pages: Array<{ id: PageId; label: string }> = [
   { id: 'overview', label: 'Overview' },
@@ -378,33 +380,65 @@ function ConnectionMap({
   }))
   const evidenceByClaim = getEvidenceByClaim(data.evidences)
   const visibleClaimIds = new Set(filteredClaims.map((claim) => claim.claim_id))
+  const [mapViewMode, setMapViewMode] = useState<MapViewMode>('topology')
 
   return (
     <section className="map-page">
-      <div className="map-strip">
-        {claimsByPaper.map(({ paper, claims }) => (
-          <article className="paper-region" key={paper.paper_id}>
-            <div className={`paper-head ${paper.domain.toLowerCase()}`}>
-              <span>{paper.domain}</span>
-              <h2>{paper.nick}</h2>
-              <p>{paper.year} · {paper.venue}</p>
-            </div>
-            <div className="claim-stack">
-              {claims.map((claim) => (
-                <button
-                  className={selectedClaimId === claim.claim_id ? 'claim-node selected' : 'claim-node'}
-                  key={claim.claim_id}
-                  onClick={() => selectClaim(claim.claim_id)}
-                >
-                  <span>{claim.claim_type}</span>
-                  {claim.normalized_statement}
-                </button>
-              ))}
-              {claims.length === 0 && <p className="empty-note">No visible claims.</p>}
-            </div>
-          </article>
-        ))}
+      <div className="map-toolbar">
+        <div>
+          <h2>Connection Map</h2>
+          <p>{mapViewMode === 'topology' ? 'Claim links drive the graph. Papers are translucent provenance regions.' : 'Paper columns show claim provenance by source.'}</p>
+        </div>
+        <div className="segmented-control" aria-label="Connection map view mode">
+          <button
+            className={mapViewMode === 'topology' ? 'active' : ''}
+            onClick={() => setMapViewMode('topology')}
+          >
+            Claim Topology
+          </button>
+          <button
+            className={mapViewMode === 'columns' ? 'active' : ''}
+            onClick={() => setMapViewMode('columns')}
+          >
+            Paper Columns
+          </button>
+        </div>
       </div>
+
+      {mapViewMode === 'topology' ? (
+        <ClaimTopology
+          data={data}
+          filteredClaims={filteredClaims}
+          filteredLinks={filteredLinks}
+          selectedClaimId={selectedClaimId}
+          selectClaim={selectClaim}
+        />
+      ) : (
+        <div className="map-strip">
+          {claimsByPaper.map(({ paper, claims }) => (
+            <article className="paper-region" key={paper.paper_id}>
+              <div className={`paper-head ${paper.domain.toLowerCase()}`}>
+                <span>{paper.domain}</span>
+                <h2>{paper.nick}</h2>
+                <p>{paper.year} · {paper.venue}</p>
+              </div>
+              <div className="claim-stack">
+                {claims.map((claim) => (
+                  <button
+                    className={selectedClaimId === claim.claim_id ? 'claim-node selected' : 'claim-node'}
+                    key={claim.claim_id}
+                    onClick={() => selectClaim(claim.claim_id)}
+                  >
+                    <span>{claim.claim_type}</span>
+                    {claim.normalized_statement}
+                  </button>
+                ))}
+                {claims.length === 0 && <p className="empty-note">No visible claims.</p>}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
 
       <section className="link-layer glass-card">
         <h2>Visible relations</h2>
@@ -435,7 +469,196 @@ function ConnectionMap({
   )
 }
 
-function RelationRow({ data, link }: { data: MapperData; link: MapperData['links'][number] }) {
+function ClaimTopology({
+  data,
+  filteredClaims,
+  filteredLinks,
+  selectedClaimId,
+  selectClaim,
+}: {
+  data: MapperData
+  filteredClaims: Claim[]
+  filteredLinks: ClaimLink[]
+  selectedClaimId: string
+  selectClaim: (claimId: string) => void
+}) {
+  const paperMap = getPaperMap(data.papers)
+  const claimMap = getClaimMap(filteredClaims)
+  const paperGroups = data.papers
+    .map((paper) => ({
+      paper,
+      claims: filteredClaims.filter((claim) => claim.paper_id === paper.paper_id),
+    }))
+    .filter((group) => group.claims.length > 0)
+
+  const width = 1180
+  const height = 720
+  const centerX = width / 2
+  const centerY = height / 2
+  const paperRadius = paperGroups.length > 1 ? 250 : 0
+  const claimPositions = new Map<string, { x: number; y: number }>()
+
+  const paperLayouts = paperGroups.map((group, paperIndex) => {
+    const angle = paperGroups.length > 1
+      ? (paperIndex / paperGroups.length) * Math.PI * 2 - Math.PI / 2
+      : 0
+    const x = group.paper.region_hint?.x ?? centerX + Math.cos(angle) * paperRadius
+    const y = group.paper.region_hint?.y ?? centerY + Math.sin(angle) * paperRadius
+    const radius = group.paper.region_hint?.radius ?? Math.max(112, 70 + group.claims.length * 18)
+
+    group.claims.forEach((claim, claimIndex) => {
+      const claimAngle = (claimIndex / group.claims.length) * Math.PI * 2 - Math.PI / 2
+      const localRadius = group.claims.length === 1 ? 0 : radius * 0.48
+      claimPositions.set(claim.claim_id, {
+        x: claim.position_hint?.x ?? x + Math.cos(claimAngle) * localRadius,
+        y: claim.position_hint?.y ?? y + Math.sin(claimAngle) * localRadius,
+      })
+    })
+
+    return {
+      ...group,
+      x,
+      y,
+      radius,
+    }
+  })
+
+  const visibleLinks = filteredLinks.filter(
+    (link) => claimPositions.has(link.source_id) && claimPositions.has(link.target_id),
+  )
+
+  return (
+    <section className="topology-card glass-card">
+      <div className="topology-scroll">
+        <svg
+          className="topology-svg"
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label="Claim topology graph"
+        >
+          <defs>
+            <marker
+              id="arrow"
+              markerWidth="10"
+              markerHeight="10"
+              refX="8"
+              refY="3"
+              orient="auto"
+              markerUnits="strokeWidth"
+            >
+              <path d="M0,0 L0,6 L8,3 z" fill="#225b87" />
+            </marker>
+          </defs>
+
+          {paperLayouts.map(({ paper, x, y, radius, claims }, index) => (
+            <g className="paper-hull" key={paper.paper_id}>
+              {paper.region_hint?.shape === 'polygon' ? (
+                <polygon
+                  points={getPolygonPoints(x, y, radius, Math.max(6, claims.length + 3))}
+                  className={`paper-area ${paper.domain.toLowerCase()}`}
+                />
+              ) : (
+                <ellipse
+                  className={`paper-area ${paper.domain.toLowerCase()}`}
+                  cx={x}
+                  cy={y}
+                  rx={radius * 1.25}
+                  ry={radius}
+                  transform={`rotate(${index % 2 === 0 ? -10 : 10} ${x} ${y})`}
+                />
+              )}
+              <text className="paper-area-label" x={x} y={y - radius - 18} textAnchor="middle">
+                {paper.nick} · {paper.year}
+              </text>
+            </g>
+          ))}
+
+          {visibleLinks.map((link) => {
+            const source = claimPositions.get(link.source_id)
+            const target = claimPositions.get(link.target_id)
+            if (!source || !target) return null
+            const midX = (source.x + target.x) / 2
+            const midY = (source.y + target.y) / 2
+            const sourceClaim = claimMap.get(link.source_id)
+            const targetClaim = claimMap.get(link.target_id)
+            const isCrossPaper = sourceClaim && targetClaim && sourceClaim.paper_id !== targetClaim.paper_id
+
+            return (
+              <g className={isCrossPaper ? 'topology-edge cross-paper' : 'topology-edge'} key={link.link_id}>
+                <line
+                  x1={source.x}
+                  y1={source.y}
+                  x2={target.x}
+                  y2={target.y}
+                  stroke={getRelationColor(link.relation)}
+                  markerEnd={link.direction === 'undirected' ? undefined : 'url(#arrow)'}
+                />
+                <text x={midX} y={midY - 8} textAnchor="middle">
+                  {link.relation}
+                </text>
+              </g>
+            )
+          })}
+
+          {filteredClaims.map((claim) => {
+            const position = claimPositions.get(claim.claim_id)
+            if (!position) return null
+            const paper = paperMap.get(claim.paper_id)
+            const isSelected = selectedClaimId === claim.claim_id
+
+            return (
+              <g
+                className={isSelected ? 'topology-node selected' : 'topology-node'}
+                key={claim.claim_id}
+                role="button"
+                tabIndex={0}
+                onClick={() => selectClaim(claim.claim_id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    selectClaim(claim.claim_id)
+                  }
+                }}
+                aria-label={`Select claim ${claim.claim_id}`}
+              >
+                <title>{claim.normalized_statement}</title>
+                <circle cx={position.x} cy={position.y} r={isSelected ? 28 : 23} />
+                <text x={position.x} y={position.y - 34} textAnchor="middle">
+                  {paper?.nick ?? claim.paper_id}
+                </text>
+                <text x={position.x} y={position.y + 5} textAnchor="middle">
+                  {claim.claim_type.slice(0, 12)}
+                </text>
+              </g>
+            )
+          })}
+        </svg>
+      </div>
+      <div className="topology-legend">
+        <span>Node = claim</span>
+        <span>Translucent region = paper</span>
+        <span>Bold edge = cross-paper relation</span>
+      </div>
+    </section>
+  )
+}
+
+function getPolygonPoints(x: number, y: number, radius: number, sides: number) {
+  return Array.from({ length: sides }, (_, index) => {
+    const angle = (index / sides) * Math.PI * 2 - Math.PI / 2
+    return `${x + Math.cos(angle) * radius * 1.2},${y + Math.sin(angle) * radius}`
+  }).join(' ')
+}
+
+function getRelationColor(relation: string) {
+  if (relation.includes('contradict')) return '#9b3d34'
+  if (relation.includes('support')) return '#1f6f5b'
+  if (relation.includes('synth')) return '#8a5a2b'
+  if (relation.includes('analog')) return '#225b87'
+  if (relation.includes('qualif')) return '#6b6f2a'
+  return '#4d6470'
+}
+
+function RelationRow({ data, link }: { data: MapperData; link: ClaimLink }) {
   const claimMap = getClaimMap(data.claims)
   const source = claimMap.get(link.source_id)
   const target = claimMap.get(link.target_id)

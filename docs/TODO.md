@@ -17,8 +17,8 @@
 
 ## P1：下一阶段
 
-- [ ] 在 Connection Map 增加 Paper Columns / Claim Topology 视图切换。
-- [ ] 实现 Claim Topology MVP：claim 圆形节点、link 语义边、paper 半透明圆形/多边形域。
+- [x] 在 Connection Map 增加 Paper Columns / Claim Topology 视图切换。
+- [x] 实现 Claim Topology MVP：claim 圆形节点、link 语义边、paper 半透明圆形/多边形域。
 - [ ] 增加 edge 选中态，展示 relation、confidence、field、rationale。
 - [x] 引入 SQLite 数据库和 Node API 层。
 - [x] 实现 JSON 提交后解析入库。
@@ -48,3 +48,4 @@
 - [x] 运行 `npm run build`。
 - [ ] 浏览器桌面视口人工检查。
 - [ ] 浏览器移动视口人工检查。
+- [x] 将 `src/db/active.json` 导入 SQLite。

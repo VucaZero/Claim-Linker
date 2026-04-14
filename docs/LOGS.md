@@ -25,6 +25,11 @@
 - 将项目显示名称更新为 Claims Linker，覆盖 package、页面、模板和文档。
 - 初始化 Git 仓库并准备推送到 `https://github.com/VucaZero/Claim-Linker.git`。
 - 将用户提供的 `src/db/active.json` 纳入数据输入目录，并验证可导入 SQLite。
+- 实现 Connection Map 的 `Claim Topology` / `Paper Columns` 视图切换。
+- 新增轻量 SVG Claim Topology：claim 为可点击圆形节点，link 为语义边，paper 为半透明圆形/多边形背景域，跨论文关系使用更粗边表达。
+- 将 `src/db/active.json` 导入 SQLite，结果为 5 papers、15 claims、15 evidences、12 links、5 clusters。
+- 运行 `npm run lint`，通过。
+- 运行 `npm run build`，通过。
 
 ## 后续记录规范
 
