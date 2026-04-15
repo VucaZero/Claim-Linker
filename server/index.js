@@ -5,10 +5,18 @@ const port = Number(process.env.PORT ?? 8787)
 
 initializeDatabase()
 
-function sendJson(response, status, body) {
+function getAllowedOrigin(request) {
+  const origin = request.headers.origin
+  if (origin?.startsWith('http://127.0.0.1:') || origin?.startsWith('http://localhost:')) {
+    return origin
+  }
+  return 'http://127.0.0.1:5173'
+}
+
+function sendJson(request, response, status, body) {
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': 'http://127.0.0.1:5173',
+    'Access-Control-Allow-Origin': getAllowedOrigin(request),
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
   })
@@ -36,12 +44,12 @@ const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', `http://${request.headers.host}`)
 
     if (request.method === 'OPTIONS') {
-      sendJson(response, 204, {})
+      sendJson(request, response, 204, {})
       return
     }
 
     if (request.method === 'GET' && url.pathname === '/api/mapper-data') {
-      sendJson(response, 200, readMapperData())
+      sendJson(request, response, 200, readMapperData())
       return
     }
 
@@ -50,17 +58,17 @@ const server = createServer(async (request, response) => {
       const payload = JSON.parse(rawBody)
       const data = payload?.data ?? payload
       const nextData = importMapperData(data)
-      sendJson(response, 200, {
+      sendJson(request, response, 200, {
         data: nextData,
         message: 'JSON imported into SQLite.',
       })
       return
     }
 
-    sendJson(response, 404, { error: 'Route not found' })
+    sendJson(request, response, 404, { error: 'Route not found' })
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown server error'
-    sendJson(response, 400, { error: message })
+    sendJson(request, response, 400, { error: message })
   }
 })
 

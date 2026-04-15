@@ -39,6 +39,8 @@
 - 将主布局从三栏调整为左侧导航 + 主工作区，详情通过 overlay 呈现。
 - 运行 `npm run lint`，通过。
 - 运行 `npm run build`，通过。
+- Review 项目当前状态，更新根目录 `README.md`，补充项目简介、功能说明、数据模型、本地开发、导入、API、验证和部署说明。
+- 修复本地 API CORS 配置，使 `127.0.0.1` / `localhost` 的不同 Vite 开发端口都可访问 API。
 
 ## 后续记录规范
 
