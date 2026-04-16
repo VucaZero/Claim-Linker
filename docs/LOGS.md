@@ -42,6 +42,36 @@
 - Review 项目当前状态，更新根目录 `README.md`，补充项目简介、功能说明、数据模型、本地开发、导入、API、验证和部署说明。
 - 修复本地 API CORS 配置，使 `127.0.0.1` / `localhost` 的不同 Vite 开发端口都可访问 API。
 
+## 2026-04-16
+
+- 读取用户新增的 `docs/OPTIMISM.md`，确认下一阶段优化重点是 Graph 核心视图、area 语义、Commonality edge brief、Claim List、Article List、Data Base、Data IO 和 Meta OP。
+- 对比当前实现：已具备 Graph 缩放/拖拽、字段筛选、Relations 拆分、JSON 上传和一键清空；尚缺 area 泛化、area-based graph layout、link 点击态、Commonality 记录、数据库条目级管理和表单化录入。
+- 重写 `docs/TODO.md`，将差距整理为 P1 Graph 语义升级、P2 视图与数据管理、P3 Meta OP 编辑工作流、P4 工程化与长期扩展。
+- 更新 `docs/PROJECT.md`，同步当前实现范围、SQLite API 状态和 OPTIMISM 路线下的后续计划。
+- 更新 `docs/DESIGN.md`，补充 Graph 设计目标、area 数据模型、Commonality brief、Data Base 和 Meta OP 页面设计。
+- 更新 `docs/REQUIRE.md`，把新需求纳入功能范围、Graph 验收标准、Data Base、Meta OP、schema 扩展和 Codex 实现约束。
+- 更新 `README.md`，同步当前 Graph / Relations / Data Import 能力和下一阶段 roadmap。
+- 本轮仅更新文档，没有改动运行时代码；未运行 lint/build。
+- 实现 `areas` / `paper.area_id` / `link.commonality` / `claim.representation` 数据模型扩展，并保持旧 `domain: EV | RN` JSON 兼容。
+- SQLite 增加 `areas` 表和 `papers.area_id`、`claims.representation`、`links.commonality` 迁移逻辑；初始化时自动写入默认 EV / RN areas。
+- Graph 改为 area-based 布局和配色，支持 edge hover / selected，点击 link 打开 Commonality detail modal。
+- Graph 增加 Linked claim subgraph 开关，用于仅查看当前 claim 的关联子图。
+- 新增 Claim List 页面，列举当前筛选下存在 link 的 claims。
+- Article List 展示 claim representation 和 evidence 子条目。
+- 新增 Data Base 页面，展示 areas / articles / claims / links 统计，支持确认式清空、删除 article、删除 claim，并通过整项目写回实现级联清理。
+- 新增 Meta OP 页面，支持表单新增 area、article、claim、evidence、link；提交复用 JSON import API 写入 SQLite。
+- 更新 `src/db/input-template.json`，加入 `areas`、`area_id` 和 `commonality` 示例。
+- 运行 `npm run lint`，通过。
+- 运行 `npm run build`，通过。
+- 运行 SQLite 初始化读取 smoke test，通过，当前本地库读数为 2 areas、38 papers、38 claims、31 links。
+- 安装 `@xyflow/react`，将 Claim Topology 画布渲染层替换为 React Flow，保留现有 area-based 布局数据并转为 React Flow nodes / edges。
+- React Flow 图谱支持 claim 节点拖拽、缩放、平移、MiniMap、Controls 和 edge label；点击 edge 继续打开 Commonality modal。
+- Data Import 增加 JSON 下载、Schema Validate 按钮和字段级错误列表；导入前会阻止带 schema issue 的 JSON。
+- 加入 localStorage 最近使用状态持久化，保存 active page、filters 和 selected claim。
+- 增加 Claim Edit Drawer 和 Cluster Edit Drawer，通过现有整项目写回 API 更新 SQLite。
+- 运行 `npm run lint`，通过。
+- 运行 `npm run build`，通过。
+
 ## 后续记录规范
 
 - 每次完成文档、功能、修复或验证后追加一条日期记录。

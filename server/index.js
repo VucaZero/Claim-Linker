@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { importMapperData, initializeDatabase, readMapperData } from './database.js'
+import { clearMapperData, importMapperData, initializeDatabase, readMapperData } from './database.js'
 
 const port = Number(process.env.PORT ?? 8787)
 
@@ -61,6 +61,15 @@ const server = createServer(async (request, response) => {
       sendJson(request, response, 200, {
         data: nextData,
         message: 'JSON imported into SQLite.',
+      })
+      return
+    }
+
+    if (request.method === 'POST' && url.pathname === '/api/clear-data') {
+      const nextData = clearMapperData()
+      sendJson(request, response, 200, {
+        data: nextData,
+        message: 'All SQLite project data cleared.',
       })
       return
     }

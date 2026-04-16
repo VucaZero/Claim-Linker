@@ -1,5 +1,12 @@
 export type Domain = 'EV' | 'RN'
 
+export type Area = {
+  area_id: string
+  name: string
+  color: string
+  description?: string
+}
+
 export type FieldKey =
   | 'mem_concept'
   | 'mem_type'
@@ -18,6 +25,7 @@ export type Paper = {
   venue: string
   year: number
   domain: Domain
+  area_id?: string
   authors?: string
   doi?: string
   url?: string
@@ -34,6 +42,7 @@ export type Claim = {
   claim_id: string
   paper_id: string
   text: string
+  representation?: string
   normalized_statement: string
   claim_type: string
   topic_tags: string[]
@@ -64,6 +73,7 @@ export type Link = {
   confidence: number
   field?: FieldKey
   rationale?: string
+  commonality?: string
   direction?: 'directed' | 'undirected'
 }
 
@@ -77,6 +87,7 @@ export type Cluster = {
 }
 
 export type MapperData = {
+  areas: Area[]
   papers: Paper[]
   claims: Claim[]
   evidences: Evidence[]

@@ -1,6 +1,20 @@
 import type { MapperData } from '../types/schema'
 
 export const sampleData: MapperData = {
+  areas: [
+    {
+      area_id: 'area_ev',
+      name: 'Event Memory',
+      color: '#8fb9a8',
+      description: 'Memory research focused on event cues and retrieval routes.',
+    },
+    {
+      area_id: 'area_rn',
+      name: 'Relational Networks',
+      color: '#8aa7c2',
+      description: 'Research tooling focused on relation-first review workflows.',
+    },
+  ],
   papers: [
     {
       paper_id: 'paper_ev_01',
@@ -9,6 +23,7 @@ export const sampleData: MapperData = {
       venue: 'Memory Research Review',
       year: 2024,
       domain: 'EV',
+      area_id: 'area_ev',
       authors: 'Lin, Ortega, Sun',
     },
     {
@@ -18,6 +33,7 @@ export const sampleData: MapperData = {
       venue: 'Cognition Notes',
       year: 2023,
       domain: 'EV',
+      area_id: 'area_ev',
       authors: 'Harper and Mo',
     },
     {
@@ -27,6 +43,7 @@ export const sampleData: MapperData = {
       venue: 'Review Systems Quarterly',
       year: 2025,
       domain: 'RN',
+      area_id: 'area_rn',
       authors: 'Ishikawa, Bell',
     },
     {
@@ -36,6 +53,7 @@ export const sampleData: MapperData = {
       venue: 'Learning Interfaces',
       year: 2024,
       domain: 'RN',
+      area_id: 'area_rn',
       authors: 'Kumar et al.',
     },
   ],
@@ -146,6 +164,7 @@ export const sampleData: MapperData = {
       relation: 'extends',
       confidence: 0.82,
       field: 'mem_retrieve',
+      commonality: 'Both claims treat retrieval quality as a function of visible cue structure.',
     },
     {
       link_id: 'link_02',
@@ -154,6 +173,7 @@ export const sampleData: MapperData = {
       relation: 'analogous-to',
       confidence: 0.74,
       field: 'mem_concept',
+      commonality: 'Both claims argue that review interfaces should make latent memory structure explicit.',
     },
     {
       link_id: 'link_03',
@@ -162,6 +182,7 @@ export const sampleData: MapperData = {
       relation: 'supports',
       confidence: 0.79,
       field: 'mem_organize',
+      commonality: 'Both claims preserve source traceability while moving toward higher-level organization.',
     },
     {
       link_id: 'link_04',
@@ -170,6 +191,7 @@ export const sampleData: MapperData = {
       relation: 'synthesizes',
       confidence: 0.88,
       field: 'effect_summary',
+      commonality: 'Both claims converge on provenance-preserving synthesis as the usable review layer.',
     },
     {
       link_id: 'link_05',
@@ -178,6 +200,7 @@ export const sampleData: MapperData = {
       relation: 'qualifies',
       confidence: 0.68,
       field: 'mem_store',
+      commonality: 'Both claims constrain broad unification by the need to keep retrieval routes interpretable.',
     },
   ],
   clusters: [

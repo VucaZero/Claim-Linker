@@ -18,8 +18,39 @@ function parseJson(value, fallback) {
   }
 }
 
+const defaultAreas = [
+  {
+    area_id: 'area_ev',
+    name: 'Event Memory',
+    color: '#8fb9a8',
+    description: 'Default compatibility area for EV domain papers.',
+  },
+  {
+    area_id: 'area_rn',
+    name: 'Relational Networks',
+    color: '#8aa7c2',
+    description: 'Default compatibility area for RN domain papers.',
+  },
+]
+
+function getPaperAreaId(paper) {
+  if (paper.area_id) return paper.area_id
+  return paper.domain === 'RN' ? 'area_rn' : 'area_ev'
+}
+
+function columnExists(table, column) {
+  return db.prepare(`PRAGMA table_info(${table})`).all().some((row) => row.name === column)
+}
+
 export function initializeDatabase() {
   db.exec(`
+    CREATE TABLE IF NOT EXISTS areas (
+      area_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL,
+      description TEXT
+    );
+
     CREATE TABLE IF NOT EXISTS papers (
       paper_id TEXT PRIMARY KEY,
       nick TEXT NOT NULL,
@@ -27,6 +58,7 @@ export function initializeDatabase() {
       venue TEXT NOT NULL,
       year INTEGER NOT NULL,
       domain TEXT NOT NULL CHECK (domain IN ('EV', 'RN')),
+      area_id TEXT REFERENCES areas(area_id) ON DELETE SET NULL,
       authors TEXT,
       doi TEXT,
       url TEXT,
@@ -38,6 +70,7 @@ export function initializeDatabase() {
       claim_id TEXT PRIMARY KEY,
       paper_id TEXT NOT NULL REFERENCES papers(paper_id) ON DELETE CASCADE,
       text TEXT NOT NULL,
+      representation TEXT,
       normalized_statement TEXT NOT NULL,
       claim_type TEXT NOT NULL,
       topic_tags TEXT NOT NULL,
@@ -65,6 +98,7 @@ export function initializeDatabase() {
       confidence REAL NOT NULL,
       field TEXT,
       rationale TEXT,
+      commonality TEXT,
       direction TEXT
     );
 
@@ -83,14 +117,32 @@ export function initializeDatabase() {
       PRIMARY KEY (cluster_id, claim_id)
     );
   `)
+
+  if (!columnExists('papers', 'area_id')) {
+    db.exec('ALTER TABLE papers ADD COLUMN area_id TEXT')
+  }
+  if (!columnExists('claims', 'representation')) {
+    db.exec('ALTER TABLE claims ADD COLUMN representation TEXT')
+  }
+  if (!columnExists('links', 'commonality')) {
+    db.exec('ALTER TABLE links ADD COLUMN commonality TEXT')
+  }
+
+  const insertArea = db.prepare(`
+    INSERT OR IGNORE INTO areas (area_id, name, color, description)
+    VALUES (@area_id, @name, @color, @description)
+  `)
+  for (const area of defaultAreas) insertArea.run(area)
 }
 
 export function readMapperData() {
+  const areas = db.prepare('SELECT * FROM areas ORDER BY name ASC').all()
   const papers = db
     .prepare('SELECT * FROM papers ORDER BY year DESC, nick ASC')
     .all()
     .map((paper) => ({
       ...paper,
+      area_id: paper.area_id ?? getPaperAreaId(paper),
       region_hint: parseJson(paper.region_hint, undefined),
     }))
 
@@ -122,7 +174,7 @@ export function readMapperData() {
     member_claims: membersByCluster[cluster.cluster_id] ?? [],
   }))
 
-  return { papers, claims, evidences, links, clusters }
+  return { areas, papers, claims, evidences, links, clusters }
 }
 
 function assertString(value, path) {
@@ -138,11 +190,18 @@ function assertArray(value, path) {
 }
 
 export function validateMapperData(data) {
+  if (data?.areas !== undefined) assertArray(data.areas, 'areas')
   assertArray(data?.papers, 'papers')
   assertArray(data?.claims, 'claims')
   assertArray(data?.evidences, 'evidences')
   assertArray(data?.links, 'links')
   assertArray(data?.clusters, 'clusters')
+
+  for (const [index, area] of (data.areas ?? []).entries()) {
+    assertString(area.area_id, `areas[${index}].area_id`)
+    assertString(area.name, `areas[${index}].name`)
+    assertString(area.color, `areas[${index}].color`)
+  }
 
   for (const [index, paper] of data.papers.entries()) {
     assertString(paper.paper_id, `papers[${index}].paper_id`)
@@ -196,21 +255,27 @@ const replaceProjectData = db.transaction((data) => {
     DELETE FROM evidences;
     DELETE FROM claims;
     DELETE FROM papers;
+    DELETE FROM areas;
+  `)
+
+  const insertArea = db.prepare(`
+    INSERT INTO areas (area_id, name, color, description)
+    VALUES (@area_id, @name, @color, @description)
   `)
 
   const insertPaper = db.prepare(`
     INSERT INTO papers (
-      paper_id, nick, title, venue, year, domain, authors, doi, url, abstract, region_hint
+      paper_id, nick, title, venue, year, domain, area_id, authors, doi, url, abstract, region_hint
     ) VALUES (
-      @paper_id, @nick, @title, @venue, @year, @domain, @authors, @doi, @url, @abstract, @region_hint
+      @paper_id, @nick, @title, @venue, @year, @domain, @area_id, @authors, @doi, @url, @abstract, @region_hint
     )
   `)
   const insertClaim = db.prepare(`
     INSERT INTO claims (
-      claim_id, paper_id, text, normalized_statement, claim_type, topic_tags,
+      claim_id, paper_id, text, representation, normalized_statement, claim_type, topic_tags,
       abstraction_level, memory_schema, cognitive_schema, fields, position_hint
     ) VALUES (
-      @claim_id, @paper_id, @text, @normalized_statement, @claim_type, @topic_tags,
+      @claim_id, @paper_id, @text, @representation, @normalized_statement, @claim_type, @topic_tags,
       @abstraction_level, @memory_schema, @cognitive_schema, @fields, @position_hint
     )
   `)
@@ -223,9 +288,9 @@ const replaceProjectData = db.transaction((data) => {
   `)
   const insertLink = db.prepare(`
     INSERT INTO links (
-      link_id, source_id, target_id, relation, confidence, field, rationale, direction
+      link_id, source_id, target_id, relation, confidence, field, rationale, commonality, direction
     ) VALUES (
-      @link_id, @source_id, @target_id, @relation, @confidence, @field, @rationale, @direction
+      @link_id, @source_id, @target_id, @relation, @confidence, @field, @rationale, @commonality, @direction
     )
   `)
   const insertCluster = db.prepare(`
@@ -240,9 +305,32 @@ const replaceProjectData = db.transaction((data) => {
     VALUES (@cluster_id, @claim_id, @sort_order)
   `)
 
+  const areaMap = new Map(defaultAreas.map((area) => [area.area_id, area]))
+  for (const area of data.areas ?? []) areaMap.set(area.area_id, area)
+  for (const paper of data.papers) {
+    const areaId = getPaperAreaId(paper)
+    if (!areaMap.has(areaId)) {
+      areaMap.set(areaId, {
+        area_id: areaId,
+        name: areaId.replace(/^area_/, '').toUpperCase(),
+        color: paper.domain === 'RN' ? '#8aa7c2' : '#8fb9a8',
+      })
+    }
+  }
+
+  for (const area of areaMap.values()) {
+    insertArea.run({
+      area_id: area.area_id,
+      name: area.name,
+      color: area.color,
+      description: area.description ?? null,
+    })
+  }
+
   for (const paper of data.papers) {
     insertPaper.run({
       ...paper,
+      area_id: getPaperAreaId(paper),
       authors: paper.authors ?? null,
       doi: paper.doi ?? null,
       url: paper.url ?? null,
@@ -255,6 +343,7 @@ const replaceProjectData = db.transaction((data) => {
     insertClaim.run({
       ...claim,
       topic_tags: JSON.stringify(claim.topic_tags),
+      representation: claim.representation ?? null,
       abstraction_level: claim.abstraction_level ?? null,
       memory_schema: claim.memory_schema ?? null,
       cognitive_schema: claim.cognitive_schema ?? null,
@@ -276,6 +365,7 @@ const replaceProjectData = db.transaction((data) => {
       ...link,
       field: link.field ?? null,
       rationale: link.rationale ?? null,
+      commonality: link.commonality ?? null,
       direction: link.direction ?? null,
     })
   }
@@ -302,5 +392,17 @@ const replaceProjectData = db.transaction((data) => {
 export function importMapperData(data) {
   validateMapperData(data)
   replaceProjectData(data)
+  return readMapperData()
+}
+
+export function clearMapperData() {
+  replaceProjectData({
+    areas: defaultAreas,
+    papers: [],
+    claims: [],
+    evidences: [],
+    links: [],
+    clusters: [],
+  })
   return readMapperData()
 }

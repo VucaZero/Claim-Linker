@@ -1,5 +1,6 @@
 import type {
   Claim,
+  Area,
   Evidence,
   FieldKey,
   FieldView,
@@ -8,6 +9,21 @@ import type {
   MapperData,
   Paper,
 } from '../types/schema'
+
+export const defaultAreas: Area[] = [
+  {
+    area_id: 'area_ev',
+    name: 'Event Memory',
+    color: '#8fb9a8',
+    description: 'Default compatibility area for EV domain papers.',
+  },
+  {
+    area_id: 'area_rn',
+    name: 'Relational Networks',
+    color: '#8aa7c2',
+    description: 'Default compatibility area for RN domain papers.',
+  },
+]
 
 export const fieldLabels: Record<FieldView, string> = {
   default: 'Default',
@@ -41,6 +57,15 @@ export function getPaperMap(papers: Paper[]) {
 
 export function getClaimMap(claims: Claim[]) {
   return new Map(claims.map((claim) => [claim.claim_id, claim]))
+}
+
+export function getAreaMap(areas: Area[]) {
+  return new Map(areas.map((area) => [area.area_id, area]))
+}
+
+export function getPaperAreaId(paper: Paper) {
+  if (paper.area_id) return paper.area_id
+  return paper.domain === 'RN' ? 'area_rn' : 'area_ev'
 }
 
 export function getEvidenceByClaim(evidences: Evidence[]) {
@@ -134,11 +159,87 @@ export function parseMapperData(raw: string): MapperData {
     throw new Error('Missing array field: clusters')
   }
 
-  return {
+  return normalizeMapperData({
+    areas: parsed.areas ?? [],
     papers: parsed.papers,
     claims: parsed.claims,
     evidences: parsed.evidences,
     links: parsed.links,
     clusters: parsed.clusters,
+  })
+}
+
+export type ValidationIssue = {
+  path: string
+  message: string
+}
+
+export function validateMapperDataFields(data: MapperData): ValidationIssue[] {
+  const issues: ValidationIssue[] = []
+  const paperIds = new Set(data.papers.map((paper) => paper.paper_id))
+  const claimIds = new Set(data.claims.map((claim) => claim.claim_id))
+
+  data.papers.forEach((paper, index) => {
+    if (!paper.paper_id) issues.push({ path: `papers[${index}].paper_id`, message: 'Required paper id is missing.' })
+    if (!paper.title) issues.push({ path: `papers[${index}].title`, message: 'Required title is missing.' })
+    if (!paper.venue) issues.push({ path: `papers[${index}].venue`, message: 'Required venue is missing.' })
+    if (!Number.isFinite(paper.year)) issues.push({ path: `papers[${index}].year`, message: 'Year must be a number.' })
+  })
+
+  data.claims.forEach((claim, index) => {
+    if (!claim.claim_id) issues.push({ path: `claims[${index}].claim_id`, message: 'Required claim id is missing.' })
+    if (!paperIds.has(claim.paper_id)) issues.push({ path: `claims[${index}].paper_id`, message: 'Claim references a missing paper.' })
+    if (!claim.text) issues.push({ path: `claims[${index}].text`, message: 'Required claim text is missing.' })
+    if (!claim.normalized_statement) issues.push({ path: `claims[${index}].normalized_statement`, message: 'Required normalized statement is missing.' })
+    if (!Array.isArray(claim.topic_tags)) issues.push({ path: `claims[${index}].topic_tags`, message: 'Topic tags must be an array.' })
+  })
+
+  data.evidences.forEach((evidence, index) => {
+    if (!claimIds.has(evidence.claim_id)) issues.push({ path: `evidences[${index}].claim_id`, message: 'Evidence references a missing claim.' })
+    if (!evidence.text) issues.push({ path: `evidences[${index}].text`, message: 'Required evidence text is missing.' })
+  })
+
+  data.links.forEach((link, index) => {
+    if (!claimIds.has(link.source_id)) issues.push({ path: `links[${index}].source_id`, message: 'Link source references a missing claim.' })
+    if (!claimIds.has(link.target_id)) issues.push({ path: `links[${index}].target_id`, message: 'Link target references a missing claim.' })
+    if (!link.relation) issues.push({ path: `links[${index}].relation`, message: 'Required relation is missing.' })
+    if (!Number.isFinite(link.confidence)) issues.push({ path: `links[${index}].confidence`, message: 'Confidence must be a number.' })
+  })
+
+  data.clusters.forEach((cluster, index) => {
+    cluster.member_claims.forEach((claimId) => {
+      if (!claimIds.has(claimId)) issues.push({ path: `clusters[${index}].member_claims`, message: `Missing claim: ${claimId}` })
+    })
+  })
+
+  return issues
+}
+
+export function normalizeMapperData(data: MapperData): MapperData {
+  const areaMap = new Map(defaultAreas.map((area) => [area.area_id, area]))
+  for (const area of data.areas ?? []) {
+    areaMap.set(area.area_id, area)
+  }
+
+  const papers = data.papers.map((paper) => ({
+    ...paper,
+    area_id: paper.area_id ?? getPaperAreaId(paper),
+  }))
+
+  for (const paper of papers) {
+    const areaId = getPaperAreaId(paper)
+    if (!areaMap.has(areaId)) {
+      areaMap.set(areaId, {
+        area_id: areaId,
+        name: areaId.replace(/^area_/, '').toUpperCase(),
+        color: paper.domain === 'RN' ? '#8aa7c2' : '#8fb9a8',
+      })
+    }
+  }
+
+  return {
+    ...data,
+    areas: Array.from(areaMap.values()),
+    papers,
   }
 }

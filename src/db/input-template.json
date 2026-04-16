@@ -1,8 +1,9 @@
 {
   "_template_name": "Claims Linker project input template",
   "_template_version": "1.0.0",
-  "_usage": "Use this as the JSON shape for Data & Deploy import. The app currently imports a project-level JSON object. To describe one article, put one item in papers and connect that paper's claims, evidences, links, and clusters by id.",
+  "_usage": "Use this as the JSON shape for Data Import. The app imports a project-level JSON object. To describe one article, put one item in papers and connect that paper's claims, evidences, links, and clusters by id.",
   "_schema_notes": {
+    "areas": "Array. Optional but recommended. Each area represents a domain/theme with a color. Legacy EV/RN imports work without areas.",
     "papers": "Array. Required. Each paper is one source article. For one-article input, keep exactly one paper object here.",
     "claims": "Array. Required. Each claim is one观点/论点 extracted from a paper. Claims are the primary graph nodes.",
     "evidences": "Array. Required. Evidence records support a claim and are linked by claim_id.",
@@ -12,6 +13,20 @@
     "field_rule": "Use fields on claims and field on links to support field-view filtering.",
     "single_article_rule": "A single article can still have internal claim-to-claim links. Cross-paper topology appears when links connect claims whose paper_id values differ."
   },
+  "areas": [
+    {
+      "_field_notes": {
+        "area_id": "Required string. Unique area id.",
+        "name": "Required string. Display name for this area.",
+        "color": "Required string. Hex color used for article hulls and claim nodes.",
+        "description": "Optional string. Short explanation of the area."
+      },
+      "area_id": "area_event_memory",
+      "name": "Event Memory",
+      "color": "#8fb9a8",
+      "description": "Example area for event-memory oriented articles."
+    }
+  ],
   "papers": [
     {
       "_field_notes": {
@@ -20,7 +35,8 @@
         "title": "Required string. Full article title.",
         "venue": "Required string. Journal, conference, book, or source name.",
         "year": "Required number. Publication year.",
-        "domain": "Required string. Current UI supports EV or RN.",
+        "domain": "Required string. Compatibility field; current UI supports EV or RN.",
+        "area_id": "Optional string. Preferred next-stage area id. Must match areas[].area_id when provided.",
         "authors": "Optional string. Author list for display.",
         "doi": "Optional string. DOI or stable identifier.",
         "url": "Optional string. Source URL.",
@@ -32,6 +48,7 @@
       "venue": "Example Venue",
       "year": 2026,
       "domain": "EV",
+      "area_id": "area_event_memory",
       "authors": "Author A; Author B",
       "doi": "10.0000/example",
       "url": "https://example.com/paper",
@@ -109,7 +126,8 @@
         "confidence": "Required number from 0 to 1. Your confidence in this观点 relation.",
         "field": "Optional string. One supported field key. Used by field-view filtering.",
         "rationale": "Optional string. Why these two claims are connected.",
-        "direction": "Optional string. Suggested values: directed, undirected. Current UI treats source -> target as display direction."
+        "direction": "Optional string. Suggested values: directed, undirected. Current UI treats source -> target as display direction.",
+        "commonality": "Optional string. User-written synthesis note shown in the Commonality brief when clicking an edge."
       },
       "link_id": "link_ev_001_internal",
       "source_id": "claim_ev_001_core",
@@ -118,6 +136,7 @@
       "confidence": 0.78,
       "field": "mem_retrieve",
       "rationale": "The second claim narrows the condition under which the first claim holds.",
+      "commonality": "Both claims explain retrieval quality through visible route structure.",
       "direction": "directed"
     },
     {
